@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --red: #FF2D20;
+    --navy: #0F1729;
+    --yellow: #FFBE0B;
+  }
+  * { cursor: none !important; }
+  html { scroll-behavior: smooth; }
+  body { background: #060810; font-family: 'DM Sans', sans-serif; font-weight: 300; }
+  ::selection { background: rgba(255,45,32,0.3); color: #fff; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #060810; }
+  ::-webkit-scrollbar-thumb { background: var(--red); border-radius: 2px; }
+}
+
+@layer components {
+  .cursor-dot {
+    width: 8px; height: 8px; background: var(--red); border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 99999;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px; border: 1.5px solid rgba(255,45,32,0.6); border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 99998;
+    transition: width 0.2s, height 0.2s, border-color 0.2s;
+  }
+  .cursor-ring.hovered { width: 56px; height: 56px; border-color: var(--yellow); }
+
+  .glass {
+    background: rgba(13,17,23,0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .glass-red {
+    background: rgba(255,45,32,0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,45,32,0.15);
+  }
+
+  .neon-red   { color: var(--red);    text-shadow: 0 0 20px rgba(255,45,32,0.8),  0 0 40px rgba(255,45,32,0.4); }
+  .neon-yellow{ color: var(--yellow); text-shadow: 0 0 20px rgba(255,190,11,0.8), 0 0 40px rgba(255,190,11,0.4); }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .ticker-wrap { overflow: hidden; white-space: nowrap; }
+  .ticker-inner { display: inline-block; animation: marquee 25s linear infinite; }
+
+  .tag-chip {
+    font-family: 'DM Mono', monospace; font-size: 0.65rem;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 2px; border: 1px solid;
+  }
+  .tag-chip-red    { color: var(--red);    background: rgba(255,45,32,0.07);  border-color: rgba(255,45,32,0.2);  }
+  .tag-chip-yellow { color: var(--yellow); background: rgba(255,190,11,0.07); border-color: rgba(255,190,11,0.2); }
+  .tag-chip-navy   { color: #7eb3ff; background: rgba(15,23,41,0.5); border-color: rgba(126,179,255,0.2); }
+
+  .scanline {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(transparent, rgba(255,45,32,0.25), transparent);
+    animation: scan 3.5s linear infinite; pointer-events: none;
+  }
+
+  /* Form inputs */
+  .input-dark {
+    @apply w-full bg-dark-card border border-white/5 focus:border-red-500/30
+           px-4 py-3 font-body text-sm text-white outline-none transition-all;
+  }
+}
+
+@layer utilities {
+  .font-display { font-family: 'Bebas Neue', cursive; }
+  .font-mono    { font-family: 'DM Mono', monospace; }
+  .text-gradient-red {
+    background: linear-gradient(135deg, #FF2D20, #FF7043);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+}
