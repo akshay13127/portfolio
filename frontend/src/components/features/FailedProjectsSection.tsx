@@ -1,53 +1,39 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, AlertTriangle, Lightbulb, X } from 'lucide-react'
+import { ChevronDown, AlertTriangle, Lightbulb } from 'lucide-react'
 import { failedProjectsApi } from '@/lib/api'
 import type { FailedProject } from '@/types'
 
 const FALLBACK: FailedProject[] = [
   {
-    id: 1, order: 0, emoji: '💀',
-    title: 'Real-time Multiplayer Chess App',
-    year: '2021',
-    what_it_was: 'A full-stack chess platform with ELO rankings, live games, and spectator mode.',
-    what_went_wrong: 'Underestimated WebSocket concurrency at scale. After 50 simultaneous games the server collapsed. Rewrote the socket architecture 3 times. Spent 6 weeks on a project meant to take 2.',
-    what_i_learned: 'Learned Redis pub/sub for room management, the importance of connection pooling, and how to load-test before launch. These exact skills landed me my Melorra job.',
-    tech_stack: ['Django Channels', 'WebSockets', 'Redis', 'React'],
+    id: 1, order: 0, emoji: '💀', year: '2021',
+    title: 'Real-time Multiplayer Chess with ELO Rankings',
+    what_it_was: 'A full-stack chess platform with live games, ELO ranking system, spectator mode, and a matchmaking queue — think Chess.com but mine.',
+    what_went_wrong: 'Completely underestimated WebSocket concurrency at scale. After 50 simultaneous games the single-server setup collapsed under load. Rewrote the socket architecture 3 times across 6 weeks on a project scoped for 2.',
+    what_i_learned: 'Learned Redis Cluster pub/sub for room management, connection pooling, and proper load testing before launch. The architecture lessons directly helped me design Melorra\'s event-driven payment system using Kafka.',
+    tech_stack: ['Django Channels', 'WebSockets', 'Redis', 'React', 'PostgreSQL'],
   },
   {
-    id: 2, order: 1, emoji: '🔥',
-    title: 'ML-Powered Code Review Tool',
-    year: '2022',
-    what_it_was: 'A VS Code extension that gave AI-powered code reviews inline using a fine-tuned model.',
-    what_went_wrong: 'Model inference was 12 seconds per review. Users hate waiting. Tried caching — helped nothing. The fine-tuning dataset was too small and the model hallucinated bad advice.',
-    what_i_learned: 'Model latency matters more than accuracy in dev tools. Learned about quantization, streaming inference, and why product intuition is as important as technical skill.',
-    tech_stack: ['Python', 'HuggingFace', 'VS Code API', 'FastAPI'],
+    id: 2, order: 1, emoji: '🔥', year: '2022',
+    title: 'AI Code Review VS Code Extension',
+    what_it_was: 'A VS Code extension that gave AI-powered inline code reviews — flag code smells, suggest improvements, explain complexity — all without leaving the editor.',
+    what_went_wrong: 'Model inference was averaging 12 seconds per review. Users tolerate maybe 2 seconds. Tried caching — helped nothing. The fine-tuned model hallucinated bad advice confidently. Shipped a beta, got brutal feedback, shelved it.',
+    what_i_learned: 'Latency matters more than accuracy in developer tooling. Learned about model quantisation, streaming inference for perceived performance, and why product intuition is as critical as ML skill.',
+    tech_stack: ['Python', 'HuggingFace', 'FastAPI', 'VS Code Extension API', 'Docker'],
   },
   {
-    id: 3, order: 2, emoji: '📉',
-    title: 'Crypto Portfolio Tracker',
-    year: '2022',
-    what_it_was: 'A dashboard aggregating multiple exchange APIs with P&L tracking and alerts.',
-    what_went_wrong: 'Exchange APIs kept rate-limiting and changing their schemas. Spent more time maintaining API adapters than building features. Launched right as the bear market killed user interest.',
-    what_i_learned: 'Third-party API reliability risk is real. Now I always build abstraction layers and fallback mechanisms. Market timing matters for consumer products.',
-    tech_stack: ['FastAPI', 'Celery', 'PostgreSQL', 'React'],
+    id: 3, order: 2, emoji: '📉', year: '2023',
+    title: 'Multi-Exchange Crypto Portfolio Tracker',
+    what_it_was: 'A dashboard aggregating Binance, WazirX, and CoinDCX APIs — real-time P&L, portfolio allocation charts, price alerts via Telegram.',
+    what_went_wrong: 'Exchange APIs rate-limit aggressively and change schemas constantly. Spent 60% of time maintaining adapters instead of building features. Launched right as the 2022 bear market destroyed user interest.',
+    what_i_learned: 'Third-party API reliability risk is real — always build abstraction layers and graceful fallbacks. Market timing matters for consumer products. Now I design any integration-heavy feature with adapter patterns and circuit breakers from day one.',
+    tech_stack: ['FastAPI', 'Celery', 'Redis', 'PostgreSQL', 'React', 'WebSockets'],
   },
 ]
 
-interface CardProps {
-  project: FailedProject
-  index: number
-}
-
-function FailedCard({ project, index }: CardProps) {
+function FailedCard({ project, index }: { project: FailedProject; index: number }) {
   const [expanded, setExpanded] = useState(false)
-
-  const SECTION_COLORS = {
-    what_it_was:     { color: '#7eb3ff', label: 'The Idea' },
-    what_went_wrong: { color: '#FF2D20', label: 'What Broke' },
-    what_i_learned:  { color: '#FFBE0B', label: 'The Lesson' },
-  }
 
   return (
     <motion.div
@@ -58,7 +44,6 @@ function FailedCard({ project, index }: CardProps) {
       className="glass border border-white/5 overflow-hidden group"
       style={{ borderTopColor: '#FF2D20', borderTopWidth: 2 }}
     >
-      {/* Header */}
       <button
         onClick={() => setExpanded(e => !e)}
         className="w-full text-left p-6 flex items-start justify-between gap-4"
@@ -92,7 +77,6 @@ function FailedCard({ project, index }: CardProps) {
         />
       </button>
 
-      {/* Expanded content */}
       <AnimatePresence>
         {expanded && (
           <motion.div
@@ -103,7 +87,11 @@ function FailedCard({ project, index }: CardProps) {
             className="overflow-hidden"
           >
             <div className="px-6 pb-6 border-t border-white/5 pt-5 grid md:grid-cols-3 gap-4">
-              {(Object.entries(SECTION_COLORS) as [keyof typeof SECTION_COLORS, typeof SECTION_COLORS[keyof typeof SECTION_COLORS]][]).map(([key, { color, label }]) => (
+              {[
+                { key: 'what_it_was',     color: '#7eb3ff', label: 'The Idea',    value: project.what_it_was     },
+                { key: 'what_went_wrong', color: '#FF2D20', label: 'What Broke',  value: project.what_went_wrong },
+                { key: 'what_i_learned',  color: '#FFBE0B', label: 'The Lesson',  value: project.what_i_learned  },
+              ].map(({ key, color, label, value }) => (
                 <div key={key} className="space-y-2">
                   <div className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
@@ -111,15 +99,12 @@ function FailedCard({ project, index }: CardProps) {
                       {label}
                     </span>
                   </div>
-                  <p className="text-sm text-white/50 leading-relaxed">
-                    {project[key]}
-                  </p>
+                  <p className="text-sm text-white/50 leading-relaxed">{value}</p>
                 </div>
               ))}
             </div>
 
-            {/* Key lesson callout */}
-            <div className="mx-6 mb-6 glass-red border border-red-500/10 p-4 flex items-start gap-3">
+            <div className="mx-6 mb-6 border border-red-500/10 bg-red-500/5 p-4 flex items-start gap-3">
               <Lightbulb size={14} className="text-neon-yellow shrink-0 mt-0.5" />
               <p className="font-mono text-xs text-neon-yellow/70 leading-relaxed">
                 <span className="text-neon-yellow font-medium">Key takeaway: </span>
@@ -154,22 +139,21 @@ export function FailedProjectsSection() {
       >
         <div className="flex items-center gap-3 mb-4">
           <span className="h-px w-10 bg-neon-red" />
-          <span className="font-mono text-xs uppercase tracking-widest text-neon-red">Radical Transparency</span>
+          <span className="font-mono text-xs uppercase tracking-widest text-neon-red">
+            Radical Transparency
+          </span>
         </div>
         <div className="flex flex-col md:flex-row md:items-end gap-4 justify-between">
-          <div>
-            <h2 className="font-display text-6xl md:text-7xl leading-none tracking-wide">
-              THINGS THAT
-              <br />
-              <span style={{ WebkitTextStroke: '1px rgba(255,45,32,0.4)', color: 'transparent' }}>
-                FAILED
-              </span>
-            </h2>
-          </div>
+          <h2 className="font-display text-6xl md:text-7xl leading-none tracking-wide">
+            THINGS THAT
+            <br />
+            <span style={{ WebkitTextStroke: '1px rgba(255,45,32,0.4)', color: 'transparent' }}>
+              FAILED
+            </span>
+          </h2>
           <p className="font-mono text-xs text-white/25 max-w-xs leading-relaxed">
             Every senior engineer has a graveyard of failed projects.
-            Mine taught me more than my successes.
-            Click each card to read the full story.
+            Mine taught me more than my successes. Click each card to read the full story.
           </p>
         </div>
       </motion.div>

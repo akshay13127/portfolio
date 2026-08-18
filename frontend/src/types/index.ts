@@ -28,6 +28,8 @@ export interface Project {
   created_at: string
   updated_at: string
   owner_name: string
+  architecture_nodes: object[]
+  architecture_edges: object[]
 }
 
 export interface Update {
@@ -93,80 +95,6 @@ export interface Photo {
   caption: string
   category: 'profile' | 'work' | 'speaking' | 'travel' | 'other'
   order: number
-}
-
-export interface FailedProject {
-  id: number
-  title: string
-  year: string
-  what_failed: string
-  what_learned: string
-  lesson_tag: 'planning'|'technical'|'team'|'scope'|'timing'|'technology'
-  stack: string[]
-  order: number
-  created_at: string
-}
-
-export interface LearningItem {
-  id: number
-  title: string
-  source: 'manual'|'notion'|'youtube'|'book'|'course'|'article'
-  url: string
-  progress: number
-  emoji: string
-  is_active: boolean
-  started_at: string | null
-  order: number
-  updated_at: string
-}
-
-export interface GuestbookEntry {
-  id: number
-  name: string
-  role: string
-  message: string
-  avatar_url: string
-  website: string
-  approved: boolean
-  pinned: boolean
-  created_at: string
-}
-
-export interface DayTimelineItem {
-  id: number
-  time: string
-  title: string
-  description: string
-  emoji: string
-  color: string
-  order: number
-}
-
-export interface ArchitectureNode {
-  id: string
-  type?: string
-  position: { x: number; y: number }
-  data: { label: string; description?: string; type?: string }
-  style?: Record<string, string | number>
-}
-
-export interface ArchitectureEdge {
-  id: string
-  source: string
-  target: string
-  label?: string
-  type?: string
-  animated?: boolean
-}
-
-export interface ArchitectureDiagram {
-  id: number
-  project: number
-  title: string
-  description: string
-  nodes: ArchitectureNode[]
-  edges: ArchitectureEdge[]
-  updated_at: string
 }
 
 export interface FailedProject {
